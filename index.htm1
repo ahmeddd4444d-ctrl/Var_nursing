@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 الرسام الجامعي - نسخة الموبايل</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f2f5; margin: 0; padding: 10px; }
+        canvas { background: white; border: 3px solid #333; touch-action: none; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .controls { margin: 15px 0; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        #word-display { font-size: 20px; font-weight: bold; color: #e67e22; background: white; padding: 10px; border-radius: 5px; margin-bottom: 10px; }
+        button { padding: 12px 20px; font-size: 16px; border: none; border-radius: 5px; cursor: pointer; color: white; transition: 0.3s; }
+        .btn-start { background: #27ae60; }
+        .btn-clear { background: #e74c3c; }
+        #chat { width: 90%; max-width: 400px; height: 100px; background: white; margin: 10px auto; overflow-y: auto; padding: 10px; border: 1px solid #ddd; text-align: right; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+    <h2>🎨 الرسام الجامعي</h2>
+    <div id="word-display">دوس "ابدأ" عشان تعرف هترسم إيه!</div>
+    
+    <canvas id="canvas" width="350" height="400"></canvas>
+
+    <div class="controls">
+        <button class="btn-start" onclick="nextRound()">ابدأ / كلمة جديدة</button>
+        <button class="btn-clear" onclick="clearCanvas()">امسح السبورة</button>
+    </div>
+
+    <div id="chat">
+        <i>اللعبة دي نسخة "أوفلاين" سريعة عشان الموبايل.. ورّي الموبايل لصحابك وخليهم يخمنوا!</i>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const wordDisplay = document.getElementById('word-display');
+        let drawing = false;
+
+        const words = ["سكشن", "فاينل", "الدكتورة", "انهيار عصبي", "شيت العملي", "غش جماعي", "كافيين", "ريلز بدل المذاكرة"];
+
+        function nextRound() {
+            const randomWord = words[Math.floor(Math.random() * words.length)];
+            wordDisplay.textContent = "ارسم: " + randomWord;
+            clearCanvas();
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+        }
+
+        // منطق الرسم للموبايل
+        function getPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.touches) {
+                return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+            }
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function start(e) { drawing = true; draw(e); }
+        function stop() { drawing = false; ctx.beginPath(); }
+        
+        function draw(e) {
+            if (!drawing) return;
+            const { x, y } = getPos(e);
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "#333";
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('touchstart', (e) => { start(e); e.preventDefault(); });
+        canvas.addEventListener('touchmove', (e) => { draw(e); e.preventDefault(); });
+        canvas.addEventListener('touchend', stop);
+        
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stop);
+    </script>
+</body>
+</html>
